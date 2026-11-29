@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEUS — Ультрашвидкий трекер силових тренувань в 1 тап</title>
+  <meta name="description" content="GEUS (Gym Deus) — мобільний трекер силових тренувань: фіксація підходу за 2.4 секунди, підтягування попередніх ваг, 1RM-підказки та 100% офлайн-робота без реклами." />
+  <link rel="icon" type="image/png" href="assets/geus-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Google Analytics 4 (підставте свій G-XXXXXXXXXX після публікації) -->
+  <!--
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  -->
+
+  <style>
+    /* Exact GEUS App Design Tokens (from src/styles.scss) */
+    :root {
+      --bg-main: #0b0d12;
+      --bg-surface: #141821;
+      --bg-surface-elevated: #1e2431;
+      --bg-card: #171c26;
+      --bg-card-active: #1d2330;
+      --bg-input: #10131a;
+      --bg-pill: #222a38;
+
+      --accent-primary: #1ad695;
+      --accent-primary-active: #15bc82;
+      --accent-primary-alpha: rgba(26, 214, 149, 0.15);
+      --accent-gold: #ffb800;
+      --accent-gold-alpha: rgba(255, 184, 0, 0.14);
+      --accent-success: #10b981;
+      --accent-danger: #f43f5e;
+      --accent-warning: #f59e0b;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #5e6e82;
+      --text-on-accent: #0b0d12;
+
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-accent: rgba(26, 214, 149, 0.35);
+
+      --font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 9999px;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --shadow-glow: 0 0 28px rgba(26, 214, 149, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Background subtle radial aura */
+    .bg-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(26, 214, 149, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 12% 45%, rgba(26, 214, 149, 0.05) 0%, transparent 38%),
+        radial-gradient(circle at 85% 80%, rgba(255, 184, 0, 0.05) 0%, transparent 35%);
+    }
+
+    /* Header / Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 13, 18, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .brand span.sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--accent-primary);
+      background: var(--accent-primary-alpha);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: var(--text-on-accent);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-active);
+      box-shadow: 0 0 34px rgba(26, 214, 149, 0.4);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-card-active);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-gold {
+      background-color: var(--accent-gold);
+      color: var(--text-on-accent);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Sections */
+    section {
+      padding: 72px 0;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .section-header {
+      max-width: 720px;
+      margin-bottom: 42px;
+    }
+
+    .section-header.center {
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      font-weight: 800;
+      line-height: 1.18;
+      margin-bottom: 12px;
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+    }
+
+    /* Block 1: Hero */
+    .hero {
+      padding: 56px 0 72px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-primary-alpha);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2.15rem, 4.3vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    h1 .accent {
+      color: var(--accent-primary);
+    }
+
+    .hero-lead {
+      font-size: 1.12rem;
+      color: var(--text-secondary);
+      margin-bottom: 26px;
+      max-width: 580px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 560px;
+    }
+
+    .stat-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .stat-mini strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+      line-height: 1.2;
+    }
+
+    .stat-mini span {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* Interactive Phone Showcase */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      background: #080a0e;
+      border-radius: 36px;
+      padding: 10px;
+      border: 2px solid #263042;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(26, 214, 149, 0.12);
+    }
+
+    .phone-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 26px;
+    }
+
+    .screen-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .screen-tab {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .screen-tab.active,
+    .screen-tab:hover {
+      background: var(--accent-primary-alpha);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    /* Block 2: Problem Statement */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .icon-danger {
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--accent-danger);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+    }
+
+    .icon-mint {
+      background: var(--accent-primary-alpha);
+      color: var(--accent-primary);
+      border: 1px solid var(--border-accent);
+    }
+
+    .icon-gold {
+      background: var(--accent-gold-alpha);
+      color: var(--accent-gold);
+      border: 1px solid rgba(255, 184, 0, 0.3);
+    }
+
+    .card h3 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Block 3: Solution Teaser */
+    .solution-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .feature-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .feature-dot {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      color: var(--text-on-accent);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .feature-item h4 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .feature-item p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .screens-duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .screens-duo img {
+      width: 100%;
+      border-radius: 22px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Block 4: Social Proof */
+    .proof-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(135deg, rgba(26, 214, 149, 0.14), rgba(23, 28, 38, 0.9));
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 22px 28px;
+      margin-bottom: 24px;
+    }
+
+    .proof-banner strong {
+      font-size: 1.2rem;
+      color: var(--text-primary);
+    }
+
+    .proof-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .quote-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .quote-text {
+      color: var(--text-primary);
+      font-size: 0.96rem;
+      font-style: italic;
+    }
+
+    .quote-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-primary);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quote-author span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* Block 5: How It Works */
+    .step-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+      opacity: 0.9;
+      margin-bottom: 10px;
+      line-height: 1;
+    }
+
+    /* Block 6: Pricing & Lead Form */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    .pricing-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .pricing-card.pro {
+      background: linear-gradient(180deg, rgba(26, 214, 149, 0.08) 0%, var(--bg-card) 100%);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .plan-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .plan-badge {
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-free {
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+    }
+
+    .badge-pro {
+      background: var(--accent-gold-alpha);
+      color: var(--accent-gold);
+      border: 1px solid rgba(255, 184, 0, 0.35);
+    }
+
+    .price {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .price small {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .plan-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .plan-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    .plan-list li::before {
+      content: "✓";
+      color: var(--accent-primary);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .lead-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .lead-box h3 {
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+    }
+
+    .lead-box p.sub {
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+      font-size: 0.96rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .form-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .form-note {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .form-success {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary-alpha);
+      border: 1px solid var(--accent-primary);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    /* Block 7: FAQ */
+    .faq-list {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    details.faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      transition: border-color 0.15s ease;
+    }
+
+    details.faq-item[open] {
+      border-color: var(--border-accent);
+      background: var(--bg-card-active);
+    }
+
+    details.faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.04rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: "+";
+      font-size: 1.35rem;
+      color: var(--accent-primary);
+      font-weight: 700;
+      transition: transform 0.15s ease;
+    }
+
+    details.faq-item[open] summary::after {
+      content: "−";
+    }
+
+    details.faq-item p {
+      margin-top: 12px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 32px 0;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Subtle Toast for GA4 Demo Feedback */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--accent-primary);
+      color: var(--text-primary);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.86rem;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid,
+      .solution-box,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cards-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-aura"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="brand">
+        <img src="assets/geus-icon.png" alt="GEUS Icon" />
+        <span>GEUS</span>
+        <span class="sub">Gym Deus</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#problem">Проблеми</a>
+        <a href="#solution">Рішення</a>
+        <a href="#how-it-works">Як працює</a>
+        <a href="#pricing">Тарифи</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a href="#early-access" class="btn btn-primary" data-track="cta_hero_click" data-source="navbar">
+        Ранній доступ
+      </a>
+    </div>
+  </header>
+
+  <!-- БЛОК 1: HERO SECTION -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">100% Offline-first • 0 банерної реклами</div>
+        <h1>
+          Ультрашвидкий <span class="accent">трекінг підходу</span> в 1 тап без реклами
+        </h1>
+        <p class="hero-lead">
+          Для атлетів залу, які втомились від «каші» в нотатках, та початківців зі зрозумілими шаблонами.
+          GEUS сам підтягує вагу з минулих тренувань, рахує 1RM і підказує, коли настав час прогресувати.
+        </p>
+        <div class="hero-actions">
+          <a href="#early-access" class="btn btn-primary" data-track="cta_hero_click" data-source="hero">
+            Отримати ранній доступ
+          </a>
+          <a href="#solution" class="btn btn-secondary">
+            Подивитись інтерфейс
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-mini">
+            <strong>2.4 с</strong>
+            <span>фіксація підходу біля снаряда</span>
+          </div>
+          <div class="stat-mini">
+            <strong>500+</strong>
+            <span>вправ із технікою офлайн</span>
+          </div>
+          <div class="stat-mini">
+            <strong>0 грн</strong>
+            <span>повна база трекінгу без реклами</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-frame">
+          <img id="hero-phone-img" src="assets/screen-1.png" alt="GEUS Active Workout Screen" />
+        </div>
+        <div class="screen-tabs" role="tablist" aria-label="Екрани застосунку">
+          <button class="screen-tab active" type="button" data-img="assets/screen-1.png">Active Workout</button>
+          <button class="screen-tab" type="button" data-img="assets/screen-3.png">Степпери</button>
+          <button class="screen-tab" type="button" data-img="assets/screen-2.png">Таймер</button>
+          <button class="screen-tab" type="button" data-img="assets/screen-7.png">Summary</button>
+          <button class="screen-tab" type="button" data-img="assets/screen-9.png">Аналітика</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК 2: PROBLEM STATEMENT -->
+  <section id="problem">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Чому звичні методи заважають</div>
+        <h2>Ваші тренування гальмують не м'язи, а незручний облік</h2>
+        <p class="section-subtitle">
+          Ми опитали атлетів і виявили три головні бар'єри прямо під час роботи зі штангою.
+        </p>
+      </div>
+
+      <div class="cards-3">
+        <article class="card">
+          <div class="icon-box icon-danger">94%</div>
+          <h3>Силове плато та «каша» в нотатках</h3>
+          <p>
+            94.1% атлетів стикаються із застоєм або забувають точну вагу з минулого тижня. У звичайних нотатках
+            складно побачити динаміку та зрозуміти, коли безпечно додавати кілограми.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="icon-box icon-gold">!</div>
+          <h3>Реклама та залежність від мережі</h3>
+          <p>
+            Більшість залів розташовані на цокольних поверхах, де не ловить 4G. Застосунки з онлайн-синхронізацією
+            зависають, а відеореклама між підходами збиває фокус.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="icon-box icon-danger">4.3/5</div>
+          <h3>Мокрі руки та дрібна клавіатура</h3>
+          <p>
+            Постійно розблоковувати телефон і набирати «82.5» на системній клавіатурі після важкого підходу —
+            дратівливо та забирає зайвий час відпочинку.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК 3: SOLUTION TEASER -->
+  <section id="solution">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Рішення GEUS</div>
+        <h2>Створений для роботи у залі однією рукою</h2>
+        <p class="section-subtitle">
+          Жодного зайвого шуму — тільки ваші попередні цифри, підказка прогресії та чіткий таймер.
+        </p>
+      </div>
+
+      <div class="solution-box">
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-dot">1</div>
+            <div>
+              <h4>Передзаповнення ваги й підказки 1RM</h4>
+              <p>
+                Під час запуску вправи GEUS одразу підставляє вагу та повтори з попереднього тренування,
+                рахує 1RM (Brzycki / Epley) і сигналізує, коли настав момент підняти вагу.
+              </p>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-dot">2</div>
+            <div>
+              <h4>Фіксація в 1 тап + степпери (-5/-1/+1/+5 кг)</h4>
+              <p>
+                Якщо вага та сама — достатньо 1 натискання на галочку (2.4 с). Потрібно змінити навантаження —
+                великі кнопки-степпери працюють без виклику системної клавіатури.
+              </p>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-dot">3</div>
+            <div>
+              <h4>Keep Screen On, таймер та 100% Offline-first</h4>
+              <p>
+                Екран не гасне під час сесії, захисна зона оберігає від випадкового завершення,
+                а фоновий таймер (-30 с / +30 с) подає звуковий сигнал просто в навушники.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="screens-duo">
+          <img src="assets/screen-8.png" alt="Шаблони тренувань GEUS" />
+          <img src="assets/screen-9.png" alt="Силова аналітика GEUS" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК 4: SOCIAL PROOF -->
+  <section id="social-proof">
+    <div class="container">
+      <div class="proof-banner">
+        <strong>Понад 20 атлетів Києва вже тестують GEUS у залі</strong>
+        <div class="proof-pills">
+          <span class="pill">0% банерної реклами</span>
+          <span class="pill">0 збоїв у підвалах без мережі</span>
+          <span class="pill">Український інтерфейс</span>
+        </div>
+      </div>
+
+      <div class="cards-3">
+        <article class="card quote-card">
+          <p class="quote-text">
+            «Найкраще, що попередня вага вже стоїть у рядку. Зафіксував жим одним пальцем за пару секунд — і одразу пішов таймер у навушниках.»
+          </p>
+          <div class="quote-author">
+            <div class="avatar">М</div>
+            <div>
+              <strong>Максим, 19 років</strong>
+              <span>Системний силовий атлет (4+ рази/тиждень)</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card quote-card">
+          <p class="quote-text">
+            «Подобається, що є готові шаблони й не треба вчитись розбиратись у купі кнопок. Видно прогрес і серію тренувань по тижнях.»
+          </p>
+          <div class="quote-author">
+            <div class="avatar">С</div>
+            <div>
+              <strong>Софія, 20 років</strong>
+              <span>Фітнес та черлідинг</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card quote-card">
+          <p class="quote-text">
+            «У нашому залі на -1 поверсі мобільний інтернет майже не працює, а тут усе літає. Спробував базу вправ із технікою — одразу зрозуміло, як робити.»
+          </p>
+          <div class="quote-author">
+            <div class="avatar">С</div>
+            <div>
+              <strong>Сергій, 45 років</strong>
+              <span>Новачок у тренажерному залі (4 місяці)</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК 5: HOW IT WORKS -->
+  <section id="how-it-works">
+    <div class="container">
+      <div class="section-header center">
+        <div class="section-tag">Простий старт</div>
+        <h2>Як проходить тренування з GEUS</h2>
+      </div>
+
+      <div class="cards-3">
+        <article class="card">
+          <div class="step-num">01</div>
+          <h3>Обери шаблон за 30 секунд</h3>
+          <p>
+            Візьми 1 із 12 готових програм під свою ціль або збери власну програму з бази 500+ вправ без обмежень на кількість планів.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="step-num">02</div>
+          <h3>Тисни галочку біля штанги</h3>
+          <p>
+            Вага й повтори з минулого тренування вже підставлені. Підтверджуй підхід в 1 тап або коригуй степперами, поки рахує таймер.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="step-num">03</div>
+          <h3>Дивись ріст 1RM і тоннаж</h3>
+          <p>
+            Після завершення отримуй зведення тренування, нові рекорди 1RM, тижневий тоннаж і підказку щодо наступного кроку навантаження.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК 6: CTA & PRICING (SMOKE TEST) -->
+  <section id="pricing">
+    <div class="container">
+      <div class="section-header center">
+        <div class="section-tag">Тарифи та ранній доступ</div>
+        <h2>Повний базовий функціонал безкоштовний назавжди</h2>
+        <p class="section-subtitle">
+          Ми не ховаємо базове логування чи шаблони за підпискою. Обери план, щоб проголосувати за Pro-функції у наступному релізі.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div>
+            <div class="plan-head">
+              <h3>GEUS Freemium</h3>
+              <span class="plan-badge badge-free">Базовий план</span>
+            </div>
+            <div class="price">0 грн <small>/ назавжди</small></div>
+            <ul class="plan-list">
+              <li>Ультрашвидкий трекінг підходу в 1 тап (≤ 3 с)</li>
+              <li>Передзаповнення ваг з минулих тренувань і 1RM</li>
+              <li>500+ вправ з інструкціями техніки виконання</li>
+              <li>Безліміт власних шаблонів тренувань</li>
+              <li>100% офлайн-робота та 0 банерної реклами</li>
+            </ul>
+          </div>
+          <a href="#early-access" class="btn btn-secondary" data-select-plan="Freemium (0 грн)">
+            Обрати Freemium
+          </a>
+        </div>
+
+        <div class="pricing-card pro">
+          <div>
+            <div class="plan-head">
+              <h3>GEUS Pro</h3>
+              <span class="plan-badge badge-pro">Early Access Vote</span>
+            </div>
+            <div class="price">120 грн <small>/ міс або 1000 грн Lifetime</small></div>
+            <ul class="plan-list">
+              <li>Усі можливості версії Freemium</li>
+              <li>Змагання та дуелі з друзями (Pro vs Pro)</li>
+              <li>Прив'язка шаблонів до конкретних днів тижня</li>
+              <li>Персональні deload-поради та підказки відновлення</li>
+              <li>Розширені багатотижневі цикли та власні вправи</li>
+              <li>Приватна галерея фото прогресу «До/Після»</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-primary" data-track="cta_pricing_click" data-select-plan="GEUS Pro (120 грн/міс або 1000 грн Lifetime)">
+            Обрати GEUS Pro
+          </button>
+        </div>
+      </div>
+
+      <!-- Early Access Lead Form -->
+      <div id="early-access" class="lead-box">
+        <h3>Отримати запрошення на бета-тест GEUS</h3>
+        <p class="sub">
+          Залиш пошту та обери функцію, яку найбільше чекаєш у GEUS Pro — надішлемо APK / посилання на ранній доступ.
+        </p>
+
+        <form id="lead-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="lead-email">Email для доступу *</label>
+              <input id="lead-email" name="email" type="email" required placeholder="athlete@example.com" />
+            </div>
+            <div class="field">
+              <label for="lead-name">Ім'я (необов'язково)</label>
+              <input id="lead-name" name="name" type="text" placeholder="Максим" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="lead-plan">Обраний тариф</label>
+              <select id="lead-plan" name="plan">
+                <option value="Freemium (0 грн)">GEUS Freemium (0 грн)</option>
+                <option value="GEUS Pro (120 грн/міс або 1000 грн Lifetime)" selected>GEUS Pro (120 грн/міс або 1000 грн Lifetime)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lead-feature">Найцінніша функція у GEUS Pro</label>
+              <select id="lead-feature" name="feature">
+                <option value="Дуелі з друзями (Pro vs Pro)">Змагання та дуелі з друзями (Pro vs Pro)</option>
+                <option value="Прив'язка шаблонів до днів тижня">Прив'язка шаблонів до днів тижня</option>
+                <option value="Deload-поради та підказки зростання">Deload-поради та підказки відновлення</option>
+                <option value="Розширені цикли та власні вправи">Розширені цикли та власні вправи</option>
+                <option value="Фото прогресу До/Після">Приватні фото прогресу «До/Після»</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <span class="form-note">Ніякого спаму. Лише білд застосунку та запит фідбеку.</span>
+            <button type="submit" class="btn btn-primary">Отримати ранній доступ</button>
+          </div>
+        </form>
+
+        <div id="form-success" class="form-success"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК 7: FAQ -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-header center">
+        <div class="section-tag">Часті запитання</div>
+        <h2>Відповіді про тренування в GEUS</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Як підтягується попередня вага та формуються поради щодо зростання навантаження?</summary>
+          <p>
+            Щойно ти відкриваєш тренування, у кожному рядку вправи автоматично підставляються вага й повтори з твого
+            останнього завершеного підходу. Паралельно GEUS розраховує орієнтовний 1RM (за формулами Brzycki / Epley)
+            та підказує, коли ти впевнено закрив цільовий діапазон і варто додати +1–2.5 кг.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Як користуватися базою з 500+ вправ та чи є інструкції техніки?</summary>
+          <p>
+            У вкладці вправ доступний швидкий пошук і фільтри за групами м'язів та обладнанням (штанга, гантелі, тренажери,
+            власна вага). Кожна вправа має покроковий опис техніки та візуальну підказку, що працює повністю офлайн.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Чи обмежена кількість власних шаблонів тренувань у безкоштовній версії?</summary>
+          <p>
+            Ні. У базовому безкоштовному плані ти отримуєш 12 готових стартових програм і можеш створювати необмежену
+            кількість власних шаблонів під свій спліт (Push/Pull/Legs, Full Body, Upper/Lower тощо).
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Яку аналітику занять спортом я бачу в застосунку?</summary>
+          <p>
+            Після кожного тренування GEUS показує сумарний піднятий тоннаж, нові рекорди 1RM, динаміку робочих ваг на графіках,
+            тижневу частоту тренувань, серії регулярності (Streak) та розподіл навантаження за м'язовими групами.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Чи працює GEUS у залах без мобільного інтернету?</summary>
+          <p>
+            Так, це основа нашої архітектури (100% Offline-first). Вся історія, база вправ, шаблони та таймер зберігаються
+            локально на смартфоні, тому застосунок працює миттєво навіть у підземних залах.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="brand" style="font-size: 1rem;">
+        <img src="assets/geus-icon.png" alt="GEUS" style="width: 28px; height: 28px;" />
+        <span>GEUS – Gym Workout Tracker</span>
+      </div>
+      <div>
+        <a href="https://github.com/PavloSatyrenko/GEUS" target="_blank" rel="noopener">GitHub проєкту</a>
+        &nbsp;•&nbsp;
+        <span>Київ, 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Interactive phone screen switcher in Hero
+    const phoneImg = document.getElementById('hero-phone-img');
+    document.querySelectorAll('.screen-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.screen-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        phoneImg.src = tab.dataset.img;
+        phoneImg.alt = 'GEUS ' + tab.textContent.trim();
+      });
+    });
+
+    // Helper for GA4 custom events + local demo toast
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    }
+
+    function trackEvent(eventName, params = {}) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, params);
+      }
+      // Also store locally so student/reviewer can inspect events in DevTools/Console
+      const logs = JSON.parse(localStorage.getItem('geus_ga4_events') || '[]');
+      logs.push({ event: eventName, params, ts: new Date().toISOString() });
+      localStorage.setItem('geus_ga4_events', JSON.stringify(logs));
+      console.info('[GEUS Analytics]', eventName, params);
+    }
+
+    // Track Hero & Navbar CTA clicks
+    document.querySelectorAll('[data-track="cta_hero_click"]').forEach((el) => {
+      el.addEventListener('click', () => {
+        trackEvent('cta_hero_click', { source: el.dataset.source || 'hero' });
+      });
+    });
+
+    // Track Pricing Selection / Smoke Test click
+    const planSelect = document.getElementById('lead-plan');
+    document.querySelectorAll('[data-select-plan]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosenPlan = btn.dataset.selectPlan;
+        planSelect.value = chosenPlan;
+        if (btn.dataset.track === 'cta_pricing_click') {
+          trackEvent('cta_pricing_click', { plan: chosenPlan });
+          showToast('Зафіксовано інтерес до GEUS Pro (подія GA4: cta_pricing_click)');
+        }
+        document.getElementById('early-access').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // Track Lead Form Submit
+    const leadForm = document.getElementById('lead-form');
+    const successBox = document.getElementById('form-success');
+    leadForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('lead-email').value.trim();
+      const name = document.getElementById('lead-name').value.trim();
+      const plan = document.getElementById('lead-plan').value;
+      const feature = document.getElementById('lead-feature').value;
+
+      trackEvent('lead_submit', { plan, desired_feature: feature });
+
+      const leads = JSON.parse(localStorage.getItem('geus_demo_leads') || '[]');
+      leads.push({ email, name, plan, feature, ts: new Date().toISOString() });
+      localStorage.setItem('geus_demo_leads', JSON.stringify(leads));
+
+      successBox.style.display = 'block';
+      successBox.innerHTML =
+        `<strong>Дякуємо${name ? ', ' + name : ''}!</strong> Заявку для <code>${email}</code> зафіксовано ` +
+        `(обрано тариф: <b>${plan}</b>, пріоритетна Pro-фіча: <b>${feature}</b>). Подію <code>lead_submit</code> відправлено в аналітику.`;
+      showToast('Заявку надіслано (подія GA4: lead_submit)');
+      leadForm.reset();
+    });
+  </script>
+</body>
+</html>
